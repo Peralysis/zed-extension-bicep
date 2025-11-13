@@ -96,11 +96,22 @@ impl BicepExtension {
             }
         }
 
-        let abs_path = path::absolute(&lsp_path)
+        let mut abs_path = path::absolute(&lsp_path)
             .map_err(|e| format!("failed to get absolute path {e}"))?
             .to_str()
             .unwrap()
             .to_string();
+
+        // On Windows, strip leading "/" from paths like "/C:/<path>" to get "C:/<path>"
+        if zed::current_platform().0 == zed::Os::Windows {
+            if abs_path.starts_with("/")
+                && abs_path.len() >= 3
+                && abs_path.chars().nth(2) == Some(':')
+            {
+                abs_path = abs_path[1..].to_string();
+            }
+        }
+
         Ok(abs_path)
     }
 }
